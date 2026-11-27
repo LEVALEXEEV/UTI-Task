@@ -43,7 +43,7 @@ export interface Horizon {
   readonly sectionIds: readonly SectionId[];
   readonly objectId: string;
 
-  readonly active: boolean;
+  readonly active?: boolean;
   readonly altitude: number;
   readonly isMine: boolean;
 }
@@ -53,8 +53,4 @@ export interface MineScheme {
   readonly sections: ReadonlyMap<SectionId, Section>;
   readonly excavations: ReadonlyMap<ExcavationId, Excavation>;
   readonly horizons: ReadonlyMap<HorizonId, Horizon>;
-
-  readonly initialVisibility: {
-    readonly horizons: ReadonlyMap<HorizonId, boolean>;
-  };
 } 

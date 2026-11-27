@@ -71,6 +71,5 @@ export const sampleScheme: MineScheme = {
   excavations: new Map(
     excavations.map(excavation => [excavation.id, excavation]),
   ),
-  horizons: new Map(horizons.map(horizon => [horizon.id, horizon])),
-  initialVisibility: { horizons: new Map([[horizons[0].id, true]]) }
+  horizons: new Map(horizons.map(horizon => [horizon.id, horizon]))
 }; 
