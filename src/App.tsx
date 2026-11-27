@@ -1,42 +1,21 @@
-import { Canvas } from "@react-three/fiber";
-import { observer } from "mobx-react-lite";
-import { appStore } from "./stores/appStore";
 import { decodeXml } from "./parsing/decodeXml";
+import { mapXmlToDomain } from "./parsing/mapXmlToDomain";
 import { parseSchemeXml } from "./parsing/parseSchemeXml";
 import { xmlSchemeSchema } from "./parsing/xmlSchemas";
-import { mapXmlToDomain } from "./parsing/mapXmlToDomain";
-import { validateReferences } from "./domain/validateScheme";
+import { MineCanvas } from "./rendering/MineCanvas";
 
 const response = await fetch("/samples/MIM_Scheme.xml");
 const buffer = await response.arrayBuffer();
-
-// buffer уже получен через response.arrayBuffer()
 const xml = decodeXml(buffer);
 const parsed = parseSchemeXml(xml);
 const validated = xmlSchemeSchema.parse(parsed);
+const { scheme } = mapXmlToDomain(validated);
 
-const { scheme, initialHorizonVisibility } =
-  mapXmlToDomain(validated);
 
-const issues = validateReferences(scheme);
-
-if (issues.length > 0) {
-  console.table(issues);
-  throw new Error(`Найдены некорректные ссылки: ${issues.length}.`);
+export default function App() {
+  return (
+    <main style={{ width: "100%", height: "100dvh" }}>
+      <MineCanvas scheme={scheme} />
+    </main>
+  );
 }
-
-console.table({
-  nodes: scheme.nodes.size,
-  sections: scheme.sections.size,
-  excavations: scheme.excavations.size,
-  horizons: scheme.horizons.size,
-});
-
-
-const App = observer(() => (
-  <Canvas>
-    <color attach="background" args={[appStore.backgroundColor]} />
-  </Canvas>
-));
-
-export default App;
