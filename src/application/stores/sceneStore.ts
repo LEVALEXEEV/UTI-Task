@@ -59,4 +59,19 @@ export class SceneStore {
   isExcavationVisible(id: ExcavationId): boolean {
     return !this.hiddenExcavationIds.has(id);
   }
+
+  reset(
+    initialHorizonVisibility: ReadonlyMap<HorizonId, boolean>,
+  ): void {
+    this.selectedEntity = null;
+
+    this.hiddenHorizonIds.clear();
+    this.hiddenExcavationIds.clear();
+
+    for (const [id, visible] of initialHorizonVisibility) {
+      if (!visible) {
+        this.hiddenHorizonIds.add(id);
+      }
+    }
+  }
 }
