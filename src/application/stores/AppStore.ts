@@ -3,6 +3,7 @@ import { makeAutoObservable } from "mobx";
 import type {
     HorizonId,
     MineScheme,
+    SectionId,
 } from "../../domain/model";
 
 import { SchemeStore } from "./SchemeStore";
@@ -46,5 +47,40 @@ export class AppStore {
             case "excavation":
                 return scheme.excavations.get(selected.id)?.name ?? null;
         }
+    }
+
+    //Вычсляем видимые секции на основе видимости горизонтов и выработок
+    get visibleSectionIds(): readonly SectionId[] {
+        const scheme = this.schemeStore.scheme;
+
+        if (!scheme) {
+            return [];
+        }
+
+        const hiddenSectionIds = new Set<SectionId>();
+
+        for (const id of this.sceneStore.hiddenHorizonIds) {
+            const horizon = scheme.horizons.get(id);
+
+            if (horizon) {
+                for (const sectionId of horizon.sectionIds) {
+                    hiddenSectionIds.add(sectionId);
+                }
+            }
+        }
+
+        for (const id of this.sceneStore.hiddenExcavationIds) {
+            const excavation = scheme.excavations.get(id);
+
+            if (excavation) {
+                for (const sectionId of excavation.sectionIds) {
+                    hiddenSectionIds.add(sectionId);
+                }
+            }
+        }
+
+        return Array.from(scheme.sections.keys()).filter(
+            id => !hiddenSectionIds.has(id),
+        );
     }
 }

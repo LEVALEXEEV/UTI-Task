@@ -35,7 +35,7 @@ export const MineViewer = observer(function MineViewer({
       </div>
 
       <div style={{ flex: 1, minWidth: 0 }}>
-        <MineCanvas scheme={scheme} />
+        <MineCanvas scheme={scheme} visibleSectionIds={store.visibleSectionIds} />
       </div>
     </main>
   );
