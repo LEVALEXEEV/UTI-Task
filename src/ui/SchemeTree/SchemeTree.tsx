@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { observer } from "mobx-react-lite";
 
-import type { AppStore } from "../application/stores/AppStore";
+import type { AppStore } from "../../application/stores/AppStore";
 import { HorizonBranch } from "./HorizonBranch";
 import { ExcavationList } from "./ExcavationList";
 
@@ -26,7 +26,6 @@ export const SchemeTree = observer(function SchemeTree({
     return (
         <nav aria-label="Схема шахты">
             <h2>Горизонты и выработки</h2>
-
 
             {Array.from(scheme.horizons.values()).map(horizon => (
                 <HorizonBranch

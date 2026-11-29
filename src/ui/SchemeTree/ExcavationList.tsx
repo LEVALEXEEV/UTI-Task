@@ -1,5 +1,5 @@
-import type { SceneStore } from "../application/stores/SceneStore";
-import type { ExcavationId, MineScheme } from "../domain/model";
+import type { SceneStore } from "../../application/stores/SceneStore";
+import type { ExcavationId, MineScheme } from "../../domain/model";
 import { ExcavationRow } from "./ExcavationRow";
 
 interface ExcavationListProps {

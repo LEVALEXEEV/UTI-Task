@@ -1,6 +1,6 @@
 import { observer } from "mobx-react-lite";
-import type { SceneStore } from "../application/stores/SceneStore";
-import type { Excavation } from "../domain/model";
+import type { SceneStore } from "../../application/stores/SceneStore";
+import type { Excavation } from "../../domain/model";
 
 interface ExcavationRowProps {
     excavation: Excavation;
