@@ -1,34 +1,81 @@
-import { useState } from "react";
-import { validateReferences } from "./domain/validateScheme";
-import { decodeXml } from "./parsing/decodeXml";
-import { mapXmlToDomain } from "./parsing/mapXmlToDomain";
-import { parseSchemeXml } from "./parsing/parseSchemeXml";
-import { xmlSchemeSchema } from "./parsing/xmlSchemas";
-import { MineViewer } from "./ui/MineViewer";
+import { useEffect, useState } from "react";
+
 import { AppStore } from "./application/stores/AppStore";
+import { loadScheme } from "./application/loadScheme";
+import { MineViewer } from "./ui/MineViewer";
 
-const response = await fetch("/samples/MIM_Scheme.xml");
-const buffer = await response.arrayBuffer();
-const xml = decodeXml(buffer);
-const parsed = parseSchemeXml(xml);
-const validated = xmlSchemeSchema.parse(parsed);
-const { scheme, initialHorizonVisibility } =
-  mapXmlToDomain(validated);
-
-const issues = validateReferences(scheme);
-
-if (issues.length > 0) {
-  console.table(issues);
-  throw new Error(`Некорректные ссылки: ${issues.length}.`);
-}
+type LoadingState =
+  | { status: "loading" }
+  | { status: "ready" }
+  | { status: "error"; message: string };
 
 export default function App() {
   const [store] = useState(() => new AppStore());
-  store.openScheme(scheme, initialHorizonVisibility);
+  const [attempt, setAttempt] = useState(0);
 
-  return (
-    <main style={{ width: "100%", height: "100dvh" }}>
-      <MineViewer store={store} />
-    </main>
-  );
+  const [loadingState, setLoadingState] =
+    useState<LoadingState>({ status: "loading" });
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function load(): Promise<void> {
+      setLoadingState({ status: "loading" });
+
+      try {
+        const result = await loadScheme(
+          "/samples/MIM_Scheme.xml",
+          controller.signal,
+        );
+
+        if (controller.signal.aborted) {
+          return;
+        }
+
+        store.openScheme(
+          result.scheme,
+          result.initialHorizonVisibility,
+        );
+
+        setLoadingState({ status: "ready" });
+      } catch (error) {
+        if (controller.signal.aborted) {
+          return;
+        }
+
+        console.error(error);
+
+        setLoadingState({
+          status: "error",
+          message:
+            "Не удалось открыть схему"
+        });
+      }
+    }
+
+    void load();
+
+    return () => controller.abort();
+  }, [store, attempt]);
+
+  if (loadingState.status === "loading") {
+    return <p role="status">Загрузка схемы…</p>;
+  }
+
+  if (loadingState.status === "error") {
+    return (
+      <main>
+        <p role="alert">{loadingState.message}</p>
+
+        <button
+          type="button"
+          onClick={() => setAttempt(value => value + 1)}
+        >
+          Повторить загрузку
+        </button>
+      </main>
+    );
+  }
+
+  return <MineViewer store={store} />;
 }
