@@ -45,6 +45,8 @@ export const MineViewer = observer(function MineViewer({
                     scheme={scheme}
                     visibleSectionIds={store.visibleSectionIds}
                     selectedSectionIds={store.selectedSectionIds}
+                    onSectionClick={store.selectSection}
+                    onClearSelection={store.sceneStore.clearSelection}
                 />
             </div>
         </main>

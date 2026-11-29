@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { Color } from "three";
+import type { ThreeEvent } from "@react-three/fiber";
 
 import type {
   MineScheme,
@@ -12,12 +13,14 @@ interface MineLinesProps {
   scheme: MineScheme;
   visibleSectionIds: readonly SectionId[];
   selectedSectionIds: readonly SectionId[];
+  onSectionClick: (sectionId: SectionId) => void;
 }
 
 export function MineLines({
   scheme,
   visibleSectionIds,
-  selectedSectionIds
+  selectedSectionIds,
+  onSectionClick
 }: MineLinesProps) {
   const positions = useMemo(
     () => buildSectionPositions(scheme),
@@ -25,24 +28,31 @@ export function MineLines({
   );
 
   //Вычисляем индексы видимых секций, чтобы отрисовывать только их
-  const indices = useMemo(() => {
+  const { indices, renderedSectionIds } = useMemo(() => {
     const visibleIds = new Set(visibleSectionIds);
-    const result: number[] = [];
+
+    const indices: number[] = [];
+    const renderedSectionIds: SectionId[] = [];
 
     let sectionIndex = 0;
 
     for (const sectionId of scheme.sections.keys()) {
       if (visibleIds.has(sectionId)) {
-        result.push(
+        indices.push(
           sectionIndex * 2,
           sectionIndex * 2 + 1,
         );
+
+        renderedSectionIds.push(sectionId);
       }
 
       sectionIndex++;
     }
 
-    return new Uint32Array(result);
+    return {
+      indices: new Uint32Array(indices),
+      renderedSectionIds,
+    };
   }, [scheme, visibleSectionIds]);
 
   if (positions.length === 0) {
@@ -75,8 +85,27 @@ export function MineLines({
     return result;
   }, [scheme, selectedSectionIds]);
 
+  function handleClick(event: ThreeEvent<MouseEvent>): void {
+    if (event.button !== 0 || event.delta > 3) {
+      return;
+    }
+
+    event.stopPropagation();
+
+    if (event.index === undefined) {
+      return;
+    }
+
+    const segmentIndex = Math.floor(event.index / 2);
+    const sectionId = renderedSectionIds[segmentIndex];
+
+    if (sectionId !== undefined) {
+      onSectionClick(sectionId);
+    }
+  }
+
   return (
-    <lineSegments>
+    <lineSegments onClick={handleClick}>
       <bufferGeometry>
         <bufferAttribute
           attach="attributes-position"

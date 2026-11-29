@@ -11,6 +11,11 @@ export interface SchemeIndex {
         readonly HorizonId[]
     >;
 
+    readonly excavationIdsBySection: ReadonlyMap<
+        SectionId,
+        readonly ExcavationId[]
+    >;
+
     readonly excavationIdsByHorizon: ReadonlyMap<
         HorizonId,
         readonly ExcavationId[]
@@ -24,6 +29,9 @@ export function buildSchemeIndex(
 ): SchemeIndex {
     const horizonIdsBySection =
         new Map<SectionId, Set<HorizonId>>();
+
+    const excavationIdsBySection =
+        new Map<SectionId, Set<ExcavationId>>();
 
     const excavationIdsByHorizon =
         new Map<HorizonId, Set<ExcavationId>>();
@@ -51,6 +59,15 @@ export function buildSchemeIndex(
         const relatedHorizonIds = new Set<HorizonId>();
 
         for (const sectionId of excavation.sectionIds) {
+            let excavationIds = excavationIdsBySection.get(sectionId);
+
+            if (!excavationIds) {
+                excavationIds = new Set();
+                excavationIdsBySection.set(sectionId, excavationIds);
+            }
+
+            excavationIds.add(excavation.id);
+
             const horizonIds = horizonIdsBySection.get(sectionId);
 
             if (horizonIds) {
@@ -75,6 +92,16 @@ export function buildSchemeIndex(
                 sectionId,
                 Array.from(horizonIds),
             ]),
+        ),
+
+        excavationIdsBySection: new Map(
+            Array.from(
+                excavationIdsBySection,
+                ([sectionId, excavationIds]) => [
+                    sectionId,
+                    Array.from(excavationIds),
+                ],
+            ),
         ),
 
         excavationIdsByHorizon: new Map(
