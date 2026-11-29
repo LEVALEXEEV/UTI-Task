@@ -83,4 +83,21 @@ export class AppStore {
             id => !hiddenSectionIds.has(id),
         );
     }
+
+    get selectedSectionIds(): readonly SectionId[] {
+        const scheme = this.schemeStore.scheme;
+        const selected = this.sceneStore.selectedEntity;
+
+        if (!scheme || !selected) {
+            return [];
+        }
+
+        switch (selected.type) {
+            case "horizon":
+                return scheme.horizons.get(selected.id)?.sectionIds ?? [];
+
+            case "excavation":
+                return scheme.excavations.get(selected.id)?.sectionIds ?? [];
+        }
+    }
 }
