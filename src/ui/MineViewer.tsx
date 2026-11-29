@@ -2,41 +2,47 @@ import { observer } from "mobx-react-lite";
 
 import type { AppStore } from "../application/stores/AppStore";
 import { MineCanvas } from "../rendering/MineCanvas";
-import { SceneControls } from "./SceneControls";
+import { SchemeTree } from "./SchemeTree";
 
 interface MineViewerProps {
-  store: AppStore;
+    store: AppStore;
 }
 
 export const MineViewer = observer(function MineViewer({
-  store,
+    store,
 }: MineViewerProps) {
-  const scheme = store.schemeStore.scheme;
+    const scheme = store.schemeStore.scheme;
 
-  if (!scheme) {
-    return <p>Схема ещё не загружена.</p>;
-  }
+    if (!scheme) {
+        return <p>Схема ещё не загружена.</p>;
+    }
 
-  return (
-    <main style={{ display: "flex", height: "100dvh" }}>
-      <div
-        style={{
-          width: 300,
-          flexShrink: 0,
-          overflowY: "auto",
-          padding: 16,
-          boxSizing: "border-box",
-        }}
-      >
-        <SceneControls
-          scheme={scheme}
-          store={store}
-        />
-      </div>
+    return (
+        <main style={{ display: "flex", height: "100dvh" }}>
+            <div
+                style={{
+                    width: 300,
+                    flexShrink: 0,
+                    overflowY: "auto",
+                    padding: 16,
+                    boxSizing: "border-box",
+                }}
+            >
+                <SchemeTree store={store} />
+                <p>
+                    Выбрано: {store.selectedEntityName ?? "ничего"}
+                </p>
+                <button
+                    type="button"
+                    onClick={store.sceneStore.clearSelection}
+                >
+                    Снять выбор
+                </button>
+            </div>
 
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <MineCanvas scheme={scheme} visibleSectionIds={store.visibleSectionIds} />
-      </div>
-    </main>
-  );
+            <div style={{ flex: 1, minWidth: 0 }}>
+                <MineCanvas scheme={scheme} visibleSectionIds={store.visibleSectionIds} />
+            </div>
+        </main>
+    );
 });
