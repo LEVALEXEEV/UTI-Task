@@ -1,4 +1,4 @@
-import { makeAutoObservable } from "mobx";
+import { makeAutoObservable, observable } from "mobx";
 
 import type {
   ExcavationId,
@@ -12,19 +12,11 @@ export type SelectedEntity =
 export class SceneStore {
   selectedEntity: SelectedEntity | null = null;
 
-  hiddenHorizonIds = new Set<HorizonId>();
-  hiddenExcavationIds = new Set<ExcavationId>();
+  horizonVisibility = observable.map<HorizonId, boolean>();
 
-  constructor(
-    initialHorizonVisibility: ReadonlyMap<HorizonId, boolean> =
-      new Map<HorizonId, boolean>(),
-  ) {
-    for (const [id, visible] of initialHorizonVisibility) {
-      if (!visible) {
-        this.hiddenHorizonIds.add(id);
-      }
-    }
+  excavationVisibility = observable.map<ExcavationId, boolean>();
 
+  constructor() {
     makeAutoObservable(this, {}, { autoBind: true });
   }
 
@@ -36,42 +28,55 @@ export class SceneStore {
     this.selectedEntity = null;
   }
 
-  toggleHorizonVisibility(id: HorizonId): void {
-    if (this.hiddenHorizonIds.has(id)) {
-      this.hiddenHorizonIds.delete(id);
-    } else {
-      this.hiddenHorizonIds.add(id);
-    }
-  }
-
-  toggleExcavationVisibility(id: ExcavationId): void {
-    if (this.hiddenExcavationIds.has(id)) {
-      this.hiddenExcavationIds.delete(id);
-    } else {
-      this.hiddenExcavationIds.add(id);
-    }
-  }
-
   isHorizonVisible(id: HorizonId): boolean {
-    return !this.hiddenHorizonIds.has(id);
+    return this.horizonVisibility.get(id) === true;
+  }
+
+  toggleHorizonVisibility(id: HorizonId): void {
+    this.horizonVisibility.set(
+      id,
+      !this.isHorizonVisible(id),
+    );
+  }
+
+  showAndSelectHorizon(id: HorizonId): void {
+    this.horizonVisibility.set(id, true);
+
+    this.selectedEntity = {
+      type: "horizon",
+      id,
+    };
+  }
+
+  showAndSelectExcavation(id: HorizonId): void {
+    this.excavationVisibility.set(id, true);
+
+    this.selectedEntity = {
+      type: "excavation",
+      id,
+    };
   }
 
   isExcavationVisible(id: ExcavationId): boolean {
-    return !this.hiddenExcavationIds.has(id);
+    return this.excavationVisibility.get(id) ?? true;
+  }
+
+  toggleExcavationVisibility(id: ExcavationId): void {
+    this.excavationVisibility.set(
+      id,
+      !this.isExcavationVisible(id),
+    );
   }
 
   reset(
-    initialHorizonVisibility: ReadonlyMap<HorizonId, boolean>,
+    initialVisibility: ReadonlyMap<HorizonId, boolean>,
   ): void {
     this.selectedEntity = null;
+    this.horizonVisibility.clear();
+    this.excavationVisibility.clear();
 
-    this.hiddenHorizonIds.clear();
-    this.hiddenExcavationIds.clear();
-
-    for (const [id, visible] of initialHorizonVisibility) {
-      if (!visible) {
-        this.hiddenHorizonIds.add(id);
-      }
+    for (const [id, visible] of initialVisibility) {
+      this.horizonVisibility.set(id, visible === true);
     }
   }
 }

@@ -49,58 +49,6 @@ export class AppStore {
         }
     }
 
-    //Вычсляем видимые секции на основе видимости горизонтов и выработок
-    get visibleSectionIds(): readonly SectionId[] {
-        const scheme = this.schemeStore.scheme;
-
-        if (!scheme) {
-            return [];
-        }
-
-        const hiddenSectionIds = new Set<SectionId>();
-
-        for (const id of this.sceneStore.hiddenHorizonIds) {
-            const horizon = scheme.horizons.get(id);
-
-            if (horizon) {
-                for (const sectionId of horizon.sectionIds) {
-                    hiddenSectionIds.add(sectionId);
-                }
-            }
-        }
-
-        for (const id of this.sceneStore.hiddenExcavationIds) {
-            const excavation = scheme.excavations.get(id);
-
-            if (excavation) {
-                for (const sectionId of excavation.sectionIds) {
-                    hiddenSectionIds.add(sectionId);
-                }
-            }
-        }
-
-        return Array.from(scheme.sections.keys()).filter(
-            id => !hiddenSectionIds.has(id),
-        );
-    }
-
-    get selectedSectionIds(): readonly SectionId[] {
-        const scheme = this.schemeStore.scheme;
-        const selected = this.sceneStore.selectedEntity;
-
-        if (!scheme || !selected) {
-            return [];
-        }
-
-        switch (selected.type) {
-            case "horizon":
-                return scheme.horizons.get(selected.id)?.sectionIds ?? [];
-
-            case "excavation":
-                return scheme.excavations.get(selected.id)?.sectionIds ?? [];
-        }
-    }
-
     selectSection(sectionId: SectionId): void {
         const { scheme, index } = this.schemeStore;
 

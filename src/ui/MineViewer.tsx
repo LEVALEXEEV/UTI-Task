@@ -47,8 +47,7 @@ export const MineViewer = observer(function MineViewer({
       >
         <MineCanvas
           scheme={scheme}
-          visibleSectionIds={store.visibleSectionIds}
-          selectedSectionIds={store.selectedSectionIds}
+          sceneStore={store.sceneStore}
           onSectionClick={store.selectSection}
           onClearSelection={store.sceneStore.clearSelection}
         />

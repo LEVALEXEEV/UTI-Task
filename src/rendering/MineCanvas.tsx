@@ -7,20 +7,19 @@ import type {
 } from "../domain/model";
 
 import { MineLines } from "./MineLines";
+import type { SceneStore } from "../application/stores/SceneStore";
 
 
 interface MineCanvasProps {
   scheme: MineScheme;
-  visibleSectionIds: readonly SectionId[];
-  selectedSectionIds: readonly SectionId[];
+  sceneStore: SceneStore;
   onSectionClick: (sectionId: SectionId) => void;
   onClearSelection: () => void;
 }
 
 export function MineCanvas({
   scheme,
-  visibleSectionIds,
-  selectedSectionIds,
+  sceneStore,
   onSectionClick,
   onClearSelection
 }: MineCanvasProps) {
@@ -43,8 +42,7 @@ export function MineCanvas({
       <Bounds fit clip observe margin={1.3}>
         <MineLines
           scheme={scheme}
-          visibleSectionIds={visibleSectionIds}
-          selectedSectionIds={selectedSectionIds}
+          sceneStore={sceneStore}
           onSectionClick={onSectionClick}
         />
       </Bounds>

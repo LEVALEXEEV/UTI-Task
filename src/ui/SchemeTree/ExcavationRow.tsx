@@ -21,6 +21,7 @@ export const ExcavationRow = observer(function ExcavationRow({
         <div>
             <input
                 type="checkbox"
+                aria-label={`Показывать выработку ${excavation.name}`}
                 checked={sceneStore.isExcavationVisible(excavation.id)}
                 onChange={() =>
                     sceneStore.toggleExcavationVisibility(excavation.id)
@@ -29,12 +30,12 @@ export const ExcavationRow = observer(function ExcavationRow({
             <button
                 type="button"
                 aria-pressed={isSelected}
-                onClick={() =>
-                    sceneStore.selectEntity({
-                        type: "excavation",
-                        id: excavation.id,
-                    })
-                }
+                 onClick={event => {
+                        event.preventDefault();
+                        event.stopPropagation();
+
+                        sceneStore.showAndSelectExcavation(excavation.id);
+                    }}
             >
                 {isSelected && "+ "}
                 {excavation.name}

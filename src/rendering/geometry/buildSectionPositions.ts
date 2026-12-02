@@ -1,7 +1,11 @@
-import type { MineScheme } from "../../domain/model";
+import type {
+  MineScheme,
+  SectionId,
+} from "../../domain/model";
 
 export function buildSectionPositions(
   scheme: MineScheme,
+  sectionIds: readonly SectionId[],
 ): Float32Array {
   const origin = scheme.nodes.values().next().value;
 
@@ -9,18 +13,21 @@ export function buildSectionPositions(
     return new Float32Array();
   }
 
-  const positions = new Float32Array(scheme.sections.size * 6);
-
+  const positions = new Float32Array(sectionIds.length * 6);
   let offset = 0;
 
-  for (const section of scheme.sections.values()) {
+  for (const id of sectionIds) {
+    const section = scheme.sections.get(id);
+
+    if (!section) {
+      throw new Error(`Секция ${id} не найдена.`);
+    }
+
     const start = scheme.nodes.get(section.startNodeId);
     const end = scheme.nodes.get(section.endNodeId);
 
     if (!start || !end) {
-      throw new Error(
-        `Нельзя построить секцию ${section.id}: узел не найден.`,
-      );
+      throw new Error(`У секции ${id} отсутствует узел.`);
     }
 
     for (const node of [start, end]) {

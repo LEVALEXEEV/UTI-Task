@@ -1,8 +1,8 @@
 import { observer } from "mobx-react-lite";
-import type { ExcavationId, Horizon, MineScheme } from "../domain/model";
-import type { SceneStore } from "../application/stores/SceneStore";
-import { ExcavationList } from "./ExcavationList";
 import { useState } from "react";
+import type { SceneStore } from "../../application/stores/SceneStore";
+import type { Horizon, ExcavationId, MineScheme } from "../../domain/model";
+import { ExcavationList } from "./ExcavationList";
 
 interface HorizonBranchProps {
     horizon: Horizon;
@@ -35,12 +35,12 @@ export const HorizonBranch = observer(function HorizonBranch({
                 <button
                     type="button"
                     aria-pressed={isSelected}
-                    onClick={() =>
-                        sceneStore.selectEntity({
-                            type: "horizon",
-                            id: horizon.id,
-                        })
-                    }
+                    onClick={event => {
+                        event.preventDefault();
+                        event.stopPropagation();
+
+                        sceneStore.showAndSelectHorizon(horizon.id);
+                    }}
                 >
                     {isSelected ? "+ " : ""}
                     {horizon.name}

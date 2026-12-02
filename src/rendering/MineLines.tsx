@@ -1,129 +1,111 @@
-import { useMemo } from "react";
-import { Color } from "three";
-import type { ThreeEvent } from "@react-three/fiber";
+import { useLayoutEffect, useMemo } from "react";
+import { reaction } from "mobx";
+import { useThree } from "@react-three/fiber";
 
 import type {
   MineScheme,
   SectionId,
 } from "../domain/model";
 
-import { buildSectionPositions } from "./geometry/buildSectionPositions";
+import type { SceneStore } from "../application/stores/SceneStore";
+
+import { SectionColorController } from "./SectionColorController";
+import { SectionLines } from "./SectionLines";
 
 interface MineLinesProps {
   scheme: MineScheme;
-  visibleSectionIds: readonly SectionId[];
-  selectedSectionIds: readonly SectionId[];
-  onSectionClick: (sectionId: SectionId) => void;
+  sceneStore: SceneStore;
+  onSectionClick: (id: SectionId) => void;
 }
 
 export function MineLines({
   scheme,
-  visibleSectionIds,
-  selectedSectionIds,
-  onSectionClick
+  sceneStore,
+  onSectionClick,
 }: MineLinesProps) {
-  const positions = useMemo(
-    () => buildSectionPositions(scheme),
-    [scheme],
+  const invalidate = useThree(state => state.invalidate);
+
+  const colorController = useMemo(
+    () => new SectionColorController(scheme, invalidate),
+    [scheme, invalidate],
   );
 
-  //Вычисляем индексы видимых секций, чтобы отрисовывать только их
-  const { indices, renderedSectionIds } = useMemo(() => {
-    const visibleIds = new Set(visibleSectionIds);
+  const unassignedIds = useMemo(() => {
+    const assigned = new Set<SectionId>();
 
-    const indices: number[] = [];
-    const renderedSectionIds: SectionId[] = [];
-
-    let sectionIndex = 0;
-
-    for (const sectionId of scheme.sections.keys()) {
-      if (visibleIds.has(sectionId)) {
-        indices.push(
-          sectionIndex * 2,
-          sectionIndex * 2 + 1,
-        );
-
-        renderedSectionIds.push(sectionId);
+    for (const horizon of scheme.horizons.values()) {
+      for (const id of horizon.sectionIds) {
+        assigned.add(id);
       }
-
-      sectionIndex++;
     }
 
-    return {
-      indices: new Uint32Array(indices),
-      renderedSectionIds,
+    return Array.from(scheme.sections.keys()).filter(
+      id => !assigned.has(id),
+    );
+  }, [scheme]);
+
+  useLayoutEffect(
+    () =>
+      reaction(
+        () => sceneStore.selectedEntity,
+        selected => {
+          let ids: readonly SectionId[] = [];
+
+          if (selected?.type === "horizon") {
+            ids = scheme.horizons.get(selected.id)?.sectionIds ?? [];
+          } else if (selected?.type === "excavation") {
+            ids =
+              scheme.excavations.get(selected.id)?.sectionIds ?? [];
+          }
+
+          colorController.applySelection(ids);
+        },
+        { fireImmediately: true },
+      ),
+    [scheme, sceneStore, colorController],
+  );
+
+  useLayoutEffect(() => {
+    const disposers = Array.from(
+      scheme.excavations.keys(),
+      id =>
+        reaction(
+          () => sceneStore.isExcavationVisible(id),
+          visible => {
+            colorController.setExcavationVisible(id, visible);
+          },
+          { fireImmediately: true },
+        ),
+    );
+
+    return () => {
+      for (const dispose of disposers) {
+        dispose();
+      }
     };
-  }, [scheme, visibleSectionIds]);
-
-  if (positions.length === 0) {
-    return null;
-  }
-
-
-  //Вычисляем цвета выбранных секций, чтобы выделить их
-  const colors = useMemo(() => {
-    const selectedIds = new Set(selectedSectionIds);
-
-    const normalColor = new Color("#67e8f9").toArray();
-    const selectedColor = new Color("#fb923c").toArray();
-
-    const result = new Float32Array(scheme.sections.size * 6);
-
-    let offset = 0;
-
-    for (const sectionId of scheme.sections.keys()) {
-      const color = selectedIds.has(sectionId)
-        ? selectedColor
-        : normalColor;
-
-      result.set(color, offset);
-      result.set(color, offset + 3);
-
-      offset += 6;
-    }
-
-    return result;
-  }, [scheme, selectedSectionIds]);
-
-  function handleClick(event: ThreeEvent<MouseEvent>): void {
-    if (event.button !== 0 || event.delta > 3) {
-      return;
-    }
-
-    event.stopPropagation();
-
-    if (event.index === undefined) {
-      return;
-    }
-
-    const segmentIndex = Math.floor(event.index / 2);
-    const sectionId = renderedSectionIds[segmentIndex];
-
-    if (sectionId !== undefined) {
-      onSectionClick(sectionId);
-    }
-  }
+  }, [scheme, sceneStore, colorController]);
 
   return (
-    <lineSegments onClick={handleClick}>
-      <bufferGeometry>
-        <bufferAttribute
-          attach="attributes-position"
-          args={[positions, 3]}
+    <>
+      {Array.from(scheme.horizons.values()).map(horizon => (
+        <SectionLines
+          key={horizon.id}
+          scheme={scheme}
+          sectionIds={horizon.sectionIds}
+          horizonId={horizon.id}
+          sceneStore={sceneStore}
+          colorController={colorController}
+          onSectionClick={onSectionClick}
         />
+      ))}
 
-        <bufferAttribute
-          attach="index"
-          args={[indices, 1]}
-        />
-
-        <bufferAttribute
-          attach="attributes-color"
-          args={[colors, 3]}
-        />
-      </bufferGeometry>
-
-      <lineBasicMaterial vertexColors />
-    </lineSegments>
+      <SectionLines
+        scheme={scheme}
+        sectionIds={unassignedIds}
+        sceneStore={sceneStore}
+        colorController={colorController}
+        onSectionClick={onSectionClick}
+      />
+    </>
   );
 }

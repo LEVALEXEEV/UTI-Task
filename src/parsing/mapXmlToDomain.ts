@@ -90,7 +90,7 @@ export function mapXmlToDomain(source: XmlScheme): MappedScheme {
   for (const horizon of graph.Horizons.Horizon) {
     initialHorizonVisibility.set(
       horizon.Id,
-      horizon.Visible ?? true,
+      horizon.Visible === true,
     );
   }
 
