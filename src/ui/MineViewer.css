@@ -45,8 +45,20 @@
 }
 
 .mine-scene {
+  position: relative;
   min-width: 0;
   min-height: 0;
+}
+
+.mine-scene-heading {
+  position: absolute;
+  z-index: 1;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: calc(100% - 32px);
+  pointer-events: none;
+  color: #ffca2b;
 }
 
 @media (max-width: 700px) {
@@ -58,5 +70,9 @@
   .mine-sidebar {
     border-right: none;
     border-bottom: 1px solid #cbd5e1;
+  }
+
+  .mine-scene-heading {
+    font-size: 18px;
   }
 }

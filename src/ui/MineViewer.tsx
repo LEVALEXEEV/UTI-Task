@@ -22,20 +22,13 @@ export const MineViewer = observer(function MineViewer({
   return (
     <main className="mine-viewer">
       <aside className="mine-sidebar">
-        <div className="mine-selection" aria-live="polite">
-          <p>
-            Выбрано: {store.selectedEntityName ?? "ничего"}
-          </p>
-
-          <button
-            type="button"
-            disabled={!store.sceneStore.selectedEntity}
-            onClick={store.sceneStore.clearSelection}
-          >
-            Снять выбор
-          </button>
-        </div>
-
+        <button
+          type="button"
+          disabled={!store.sceneStore.selectedEntity}
+          onClick={store.sceneStore.clearSelection}
+        >
+          Снять выбор
+        </button>
         <div className="mine-tree">
           <SchemeTree store={store} />
         </div>
@@ -45,6 +38,9 @@ export const MineViewer = observer(function MineViewer({
         className="mine-scene"
         aria-label="Трёхмерная схема шахты"
       >
+        <h1 className="mine-scene-heading" title={store.selectedEntityName ?? undefined} aria-live="polite">
+          {store.selectedEntityName ?? "Схема шахты"}
+        </h1>
         <MineCanvas
           scheme={scheme}
           sceneStore={store.sceneStore}

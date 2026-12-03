@@ -1,0 +1,170 @@
+.scheme-tree {
+  font-family: inherit;
+  font-size: 14px;
+  color: #334155;
+}
+
+.tree-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.tree-heading h2 {
+  margin: 0;
+  font-size: 16px;
+  color: #0f172a;
+}
+
+.tree-heading > span {
+  font-size: 12px;
+  color: #64748b;
+}
+
+.tree-search {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.tree-search label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.tree-search input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #fff;
+  color: #0f172a;
+  font: inherit;
+}
+
+.tree-search input:focus-visible {
+  outline: 2px solid #0284c7;
+  outline-offset: 2px;
+}
+
+.scheme-tree .tree-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.scheme-tree .tree-list > li {
+  margin: 3px 0;
+}
+
+.scheme-tree .tree-excavation-list {
+  margin: 4px 0 10px 14px;
+  padding-left: 10px;
+  border-left: 1px solid #dbe3ec;
+}
+
+.scheme-tree .tree-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 4px 8px;
+  border-radius: 7px;
+  box-sizing: border-box;
+}
+
+.tree-row:hover {
+  background: #eaf0f6;
+}
+
+.tree-row[data-selected="true"] {
+  background: #e0f2fe;
+  color: #075985;
+}
+
+.scheme-tree summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.scheme-tree summary::-webkit-details-marker {
+  display: none;
+}
+
+.tree-chevron {
+  flex: 0 0 12px;
+  text-align: center;
+  font-size: 20px;
+  line-height: 1;
+  color: #64748b;
+  transition: transform 120ms ease;
+}
+
+details[open] > summary > .tree-chevron {
+  transform: rotate(90deg);
+}
+
+.tree-checkbox {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: #0284c7;
+  cursor: pointer;
+}
+
+.scheme-tree .tree-name {
+  flex: 1;
+  min-width: 0;
+  max-width: 100%;
+  padding: 6px 0;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.tree-name[aria-pressed="true"] {
+  font-weight: 600;
+}
+
+.tree-name:focus-visible,
+.scheme-tree summary:focus-visible {
+  outline: 2px solid #0284c7;
+  outline-offset: 2px;
+}
+
+.tree-group-name {
+  flex: 1;
+  min-width: 0;
+}
+
+.tree-count {
+  flex-shrink: 0;
+  padding: 2px 6px;
+  border-radius: 5px;
+  font-size: 11px;
+}
+
+.tree-result-count,
+.tree-empty {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.tree-empty {
+  padding: 12px 0;
+  line-height: 1.5;
+}

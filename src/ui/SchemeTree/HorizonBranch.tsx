@@ -1,67 +1,88 @@
-import { observer } from "mobx-react-lite";
 import { useState } from "react";
+import { observer } from "mobx-react-lite";
+
+import type {
+  ExcavationId,
+  Horizon,
+  MineScheme,
+} from "../../domain/model";
+
 import type { SceneStore } from "../../application/stores/SceneStore";
-import type { Horizon, ExcavationId, MineScheme } from "../../domain/model";
 import { ExcavationList } from "./ExcavationList";
 
 interface HorizonBranchProps {
-    horizon: Horizon;
-    ids: readonly ExcavationId[];
-    scheme: MineScheme;
-    sceneStore: SceneStore;
+  horizon: Horizon;
+  ids: readonly ExcavationId[];
+  scheme: MineScheme;
+  sceneStore: SceneStore;
 }
 
 export const HorizonBranch = observer(function HorizonBranch({
-    horizon,
-    ids,
-    scheme,
-    sceneStore,
+  horizon,
+  ids,
+  scheme,
+  sceneStore,
 }: HorizonBranchProps) {
-    const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState(false);
 
-    const selected = sceneStore.selectedEntity;
+  const selected = sceneStore.selectedEntity;
 
-    const isSelected =
-        selected?.type === "horizon" &&
-        selected.id === horizon.id;
+  const isSelected =
+    selected?.type === "horizon" &&
+    selected.id === horizon.id;
 
-    return (
-        <details
-            onToggle={
-                event => setExpanded(event.currentTarget.open)
-            }
+  return (
+    <li>
+      <details
+        onToggle={event =>
+          setExpanded(event.currentTarget.open)
+        }
+      >
+        <summary
+          className="tree-row"
+          data-selected={isSelected}
         >
-            <summary>
-                <button
-                    type="button"
-                    aria-pressed={isSelected}
-                    onClick={event => {
-                        event.preventDefault();
-                        event.stopPropagation();
+          <span className="tree-chevron" aria-hidden="true">
+            ›
+          </span>
 
-                        sceneStore.showAndSelectHorizon(horizon.id);
-                    }}
-                >
-                    {isSelected ? "+ " : ""}
-                    {horizon.name}
-                </button>
-
-                <input
-                    type="checkbox"
-                    aria-label={`Показывать горизонт ${horizon.name}`}
-                    checked={sceneStore.isHorizonVisible(horizon.id)}
-                    onChange={() =>
-                        sceneStore.toggleHorizonVisibility(horizon.id)
-                    }
-                />
-            </summary>
-            {expanded &&
-                <ExcavationList
-                    ids={ids}
-                    scheme={scheme}
-                    sceneStore={sceneStore}
-                />
+          <input
+            className="tree-checkbox"
+            type="checkbox"
+            aria-label={`Показывать горизонт ${horizon.name}`}
+            checked={sceneStore.isHorizonVisible(horizon.id)}
+            onClick={event => event.stopPropagation()}
+            onChange={() =>
+              sceneStore.toggleHorizonVisibility(horizon.id)
             }
-        </details>
-    );
+          />
+
+          <button
+            className="tree-name"
+            type="button"
+            title={horizon.name}
+            aria-pressed={isSelected}
+            onClick={event => {
+              event.preventDefault();
+              event.stopPropagation();
+
+              sceneStore.showAndSelectHorizon(horizon.id);
+            }}
+          >
+            {horizon.name}
+          </button>
+
+          <span className="tree-count">{ids.length}</span>
+        </summary>
+
+        {expanded && (
+          <ExcavationList
+            ids={ids}
+            scheme={scheme}
+            sceneStore={sceneStore}
+          />
+        )}
+      </details>
+    </li>
+  );
 });

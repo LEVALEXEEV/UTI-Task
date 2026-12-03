@@ -14,7 +14,7 @@ export const ExcavationList = function ExcavationList({
     sceneStore,
 }: ExcavationListProps) {
     return (
-        <div style={{marginLeft: '1rem'}}>
+       <ul className="tree-list tree-excavation-list">
             {
                 ids.map(id => {
                     const excavation = scheme.excavations.get(id);
@@ -28,6 +28,6 @@ export const ExcavationList = function ExcavationList({
                     ) : null;
                 })
             }
-        </div>
+        </ul>
     );
 }
