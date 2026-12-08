@@ -48,7 +48,7 @@ export class SceneStore {
     };
   }
 
-  showAndSelectExcavation(id: HorizonId): void {
+  showAndSelectExcavation(id: ExcavationId): void {
     this.excavationVisibility.set(id, true);
 
     this.selectedEntity = {

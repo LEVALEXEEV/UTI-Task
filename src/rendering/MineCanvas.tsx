@@ -25,6 +25,7 @@ export function MineCanvas({
 }: MineCanvasProps) {
   return (
     <Canvas
+      frameloop="demand"
       camera={{ position: [60, 60, 60], fov: 50 }}
       onPointerMissed={event => {
         if (event.button === 0) {
